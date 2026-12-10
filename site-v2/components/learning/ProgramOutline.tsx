@@ -4,6 +4,7 @@ import {
   ArrowRight,
   Award,
   CalendarDays,
+  ClipboardList,
   CheckCircle2,
   ChevronLeft,
   ChevronRight,
@@ -36,6 +37,18 @@ import { formatRelease, isHeldBack } from "@/lib/release";
 
 type OutlineClass = EnrollmentDetail["classes"][number];
 
+/*
+ * The program survey (D-31): shown as the last step of the last module. It
+ * opens once every required lesson is done; while it is required, the program
+ * completes, and the certificate is issued, only when it is submitted.
+ */
+export interface OutlineSurvey {
+  title: string;
+  required: boolean;
+  available: boolean;
+  submitted: boolean;
+}
+
 const KIND = {
   video: { icon: PlayCircle, label: "Video" },
   audio: { icon: Headphones, label: "Audio" },
@@ -52,10 +65,12 @@ export function ProgramOutline({
   detail,
   timezone,
   now,
+  survey = null,
 }: {
   detail: EnrollmentDetail;
   timezone: string;
   now: string;
+  survey?: OutlineSurvey | null;
 }) {
   const { enrollment, modules, classes } = detail;
   const reason = availabilityReason(enrollment.availability);
@@ -87,6 +102,12 @@ export function ProgramOutline({
   const continueModule = classes.find((c) => c.id === enrollment.continue_class_id)?.module_id;
   const waitingFor = continueModule ? heldBack.get(continueModule) : undefined;
   const nextClassId = locked || waitingFor ? null : enrollment.continue_class_id;
+  const surveyHref = `/learn/${enrollment.id}/survey`;
+  // Every lesson done and the survey is what stands between the learner and completion.
+  const surveyDue = Boolean(survey && survey.required && survey.available && !survey.submitted && !completed && !locked);
+  // Finished before the survey existed: invited to answer, not required to.
+  const surveyInvited = Boolean(survey && survey.available && !survey.submitted && completed);
+  const lastModuleId = modules[modules.length - 1]?.id;
 
   return (
     <main className={`${pageContainer} py-8 sm:py-10`}>
@@ -196,9 +217,23 @@ export function ProgramOutline({
                 </Alert>
               )}
 
-              {(nextClassId || enrollment.certificate_id) && (
+              {surveyDue && (
+                <Alert variant="info">
+                  One last step: answer the short survey to complete this course.
+                </Alert>
+              )}
+
+              {(nextClassId || enrollment.certificate_id || surveyDue || surveyInvited) && (
                 <div className="flex flex-wrap gap-2">
-                  {nextClassId && (
+                  {(surveyDue || surveyInvited) && (
+                    <Button variant={surveyDue ? "primary" : "outline"} asChild>
+                      <Link href={surveyHref}>
+                        <ClipboardList aria-hidden />
+                        {surveyDue ? "Take the survey" : "Share your feedback"}
+                      </Link>
+                    </Button>
+                  )}
+                  {nextClassId && !surveyDue && (
                     <Button variant="primary" asChild>
                       <Link href={`/learn/${enrollment.id}/classes/${nextClassId}`}>
                         {enrollment.started_at ? "Continue" : "Start"}
@@ -269,6 +304,16 @@ export function ProgramOutline({
                         />
                       </li>
                     ))}
+                    {survey && module.id === lastModuleId && (
+                      <li>
+                        <SurveyRow
+                          href={surveyHref}
+                          survey={survey}
+                          locked={locked && !completed}
+                          upNext={surveyDue}
+                        />
+                      </li>
+                    )}
                   </ul>
                 </section>
               </Card>
@@ -362,3 +407,66 @@ function ClassRow({
   );
 }
 
+
+function SurveyRow({
+  href,
+  survey,
+  locked,
+  upNext,
+}: {
+  href: string;
+  survey: OutlineSurvey;
+  locked: boolean;
+  upNext: boolean;
+}) {
+  const open = survey.available && !locked;
+  const content = (
+    <>
+      <span
+        className={`flex size-9 shrink-0 items-center justify-center rounded-full ${
+          survey.submitted
+            ? "border border-ui-brand bg-ui-card text-ui-foreground"
+            : upNext
+              ? "bg-ui-primary text-ui-primary-foreground"
+              : "bg-ui-muted text-ui-muted-foreground"
+        }`}
+        aria-hidden
+      >
+        {survey.submitted ? <CheckCircle2 className="size-4" /> : <ClipboardList className="size-4" />}
+      </span>
+      <span className="min-w-0 flex-1">
+        <span className="block text-ui-body font-medium text-ui-foreground sm:truncate">{survey.title}</span>
+        <span className="mt-1 flex flex-wrap items-center gap-1.5 text-ui-caption text-ui-muted-foreground">
+          <span className="mr-0.5">Survey</span>
+          <Badge variant={survey.required ? "secondary" : "outline"}>
+            {survey.required ? "Required" : "Optional"}
+          </Badge>
+          {survey.submitted && <Badge variant="azure">Complete</Badge>}
+          {upNext && (
+            <span className="inline-flex items-center gap-1.5 font-semibold text-ui-foreground">
+              <span aria-hidden className="size-1.5 rounded-full bg-ui-brand" />
+              Up next
+            </span>
+          )}
+        </span>
+      </span>
+      {open ? (
+        <span className="flex shrink-0 items-center gap-0.5 text-ui-body font-medium text-ui-foreground">
+          {survey.submitted ? "Review" : "Open"}
+          <ChevronRight className="size-4" aria-hidden />
+        </span>
+      ) : (
+        <span className="shrink-0 text-ui-caption text-ui-muted-foreground">
+          {locked ? "Unavailable" : "After the last lesson"}
+        </span>
+      )}
+    </>
+  );
+  const rowClass = `flex items-center gap-3 px-4 py-3.5 sm:px-5 ${upNext ? "bg-ui-wash" : ""}`;
+  if (!open) return <div className={rowClass}>{content}</div>;
+  return (
+    <Link href={href} className={`${rowClass} transition-colors hover:bg-ui-wash focus-visible:outline-offset-[-2px]`}>
+      {content}
+    </Link>
+  );
+}

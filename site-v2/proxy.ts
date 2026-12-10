@@ -83,6 +83,7 @@ export const config = {
     "/invite/:path*",
     "/auth/:path*",
     "/learn/:path*",
+    "/survey/:path*",
     "/certificates/:path*",
     "/settings",
     "/manage/:path*",

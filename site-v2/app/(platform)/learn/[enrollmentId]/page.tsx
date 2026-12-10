@@ -3,6 +3,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { verifiedUser } from "@/lib/auth";
 import { getEnrollment } from "@/features/learning/learning";
+import { getSurvey } from "@/features/learning/survey";
 import { getMe } from "@/features/identity/me";
 import { RpcError } from "@/lib/rpc";
 import { AppShell } from "@/components/layout/AppShell";
@@ -32,8 +33,17 @@ export default async function OutlinePage({
 
   let detail;
   let me;
+  let survey;
   try {
-    [detail, me] = await Promise.all([getEnrollment(enrollmentId), getMe()]);
+    [detail, me, survey] = await Promise.all([
+      getEnrollment(enrollmentId),
+      getMe(),
+      // No survey, rather than a broken page, where the database has not run M45.
+      getSurvey(enrollmentId).catch((err) => {
+        if (err instanceof RpcError && err.code === "FORBIDDEN") return null;
+        throw err;
+      }),
+    ]);
   } catch (err) {
     if (err instanceof RpcError && err.code === "NOT_FOUND") return <Unavailable />;
     throw err;
@@ -41,7 +51,21 @@ export default async function OutlinePage({
 
   return (
     <AppShell active="learn">
-      <ProgramOutline detail={detail} timezone={me.profile.timezone} now={new Date().toISOString()} />
+      <ProgramOutline
+        detail={detail}
+        timezone={me.profile.timezone}
+        now={new Date().toISOString()}
+        survey={
+          survey?.survey
+            ? {
+                title: survey.survey.title,
+                required: survey.survey.required,
+                available: survey.available,
+                submitted: survey.response !== null,
+              }
+            : null
+        }
+      />
     </AppShell>
   );
 }
