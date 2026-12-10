@@ -82,6 +82,21 @@ export default async function ProgramPage({
         </section>
 
         <section className="mt-10">
+          <h2 className="text-ui-eyebrow uppercase text-ui-foreground">Survey</h2>
+          <Card className="mt-3 p-5">
+            <p className="text-ui-body">
+              A survey at the end of the program, answered by name. Its questions and its results
+              are here; it applies to every version, so it needs no new draft.
+            </p>
+            <div className="mt-4">
+              <Button variant="outline" size="sm" asChild>
+                <Link href={`/admin/programs/${program.id}/survey`}>Survey and results</Link>
+              </Button>
+            </div>
+          </Card>
+        </section>
+
+        <section className="mt-10">
           <h2 className="text-ui-eyebrow uppercase text-ui-foreground">Draft</h2>
           <Card className="mt-3 p-5">
             <p className="text-ui-body">

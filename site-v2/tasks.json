@@ -1776,6 +1776,44 @@
       ],
       "notes": "Erases a pure test account (only test organizations, never an administrator) and its records so its address can be reused; the audit trail stays, without naming the person.",
       "evidence": "M38 applied on PostgreSQL 16 after M01–M37 with the fixture seed. In an organization not marked as test: 23514. In a test organization: a new provisioned account becomes an onboarded, active learner in the staff cohort with password_allowed true; a second run changes nothing; the platform admin and a member of a real organization get password_allowed false; a learner calling it is 42501. Not exercised: the Auth admin API against the real project."
+    },
+    {
+      "id": "T42",
+      "title": "Program survey required to complete (D-31)",
+      "status": "done",
+      "release": "pilot",
+      "depends_on": [
+        "T41"
+      ],
+      "requirements": [
+        "FR-02"
+      ],
+      "read": [
+        "HANDOFF.md"
+      ],
+      "implementation_targets": [
+        "M45 program_surveys, survey_responses, settle_completion with the survey condition",
+        "GET/POST /api/v1/enrollments/{enrollment_id}/survey",
+        "GET/PUT/DELETE /api/v1/programs/{program_id}/survey, GET …/survey/responses and …/survey/responses.csv",
+        "Survey step in the outline, /learn/{enrollment}/survey, /survey/{program}, admin editor and results"
+      ],
+      "acceptance_ids": [],
+      "operation_ids": [
+        "get_survey",
+        "submit_survey",
+        "get_program_survey",
+        "put_program_survey",
+        "delete_program_survey",
+        "list_survey_responses",
+        "export_survey_responses"
+      ],
+      "checks": [
+        "npm run typecheck",
+        "npm run test:unit",
+        "tests/integration/survey.test.ts against M01–M45 with the fixture seed"
+      ],
+      "notes": "The survey is the program's, so enrollments on any version (including those that finished before it existed) can answer; completion waits for it only while it is required.",
+      "evidence": "See HANDOFF D-31."
     }
   ]
 }
