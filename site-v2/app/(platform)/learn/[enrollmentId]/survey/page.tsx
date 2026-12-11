@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { ChevronLeft } from "lucide-react";
+import { CheckCircle2 } from "lucide-react";
 import { verifiedUser } from "@/lib/auth";
 import { RpcError } from "@/lib/rpc";
 import { getEnrollment } from "@/features/learning/learning";
@@ -9,9 +9,9 @@ import { getSurvey } from "@/features/learning/survey";
 import type { SurveyQuestion } from "@/lib/survey";
 import { AppShell } from "@/components/layout/AppShell";
 import { SurveyForm } from "@/components/learning/SurveyForm";
+import { SurveyShell } from "@/components/learning/SurveyShell";
 import { Alert } from "@/components/pglearn/ui/alert";
-import { Card } from "@/components/pglearn/ui/card";
-import { pageContainer } from "@/components/pglearn/layout";
+import { Button } from "@/components/pglearn/ui/button";
 
 export const metadata: Metadata = { title: "Survey" };
 
@@ -32,24 +32,19 @@ export default async function SurveyPage({ params }: { params: Promise<{ enrollm
     else throw err;
   }
 
-  const back = (
-    <nav aria-label="Breadcrumb" className="text-ui-body text-ui-muted-foreground">
-      <Link href={`/learn/${enrollmentId}`} className="inline-flex items-center gap-1 hover:text-ui-foreground">
-        <ChevronLeft className="size-4" aria-hidden />
-        Back to the course
-      </Link>
-    </nav>
-  );
+  const courseHref = `/learn/${enrollmentId}`;
 
   if (!state || !state.survey || !detail) {
     return (
       <AppShell active="learn">
-        <main className={`${pageContainer} py-10 [&>*]:max-w-2xl`}>
-          {back}
-          <h1 className="mt-6 font-heading text-ui-title text-ui-foreground">There is no survey here</h1>
-          <Alert variant="info" className="mt-6">
+        <main className="mx-auto w-full max-w-2xl px-4 py-16 text-center sm:px-6">
+          <h1 className="font-heading text-ui-title text-ui-foreground">There is no survey here</h1>
+          <p className="mt-3 text-ui-body text-ui-muted-foreground">
             This course has no survey, or it belongs to a different account.
-          </Alert>
+          </p>
+          <Button variant="outline" className="mt-6" asChild>
+            <Link href="/learn">Back to your learning</Link>
+          </Button>
         </main>
       </AppShell>
     );
@@ -58,28 +53,36 @@ export default async function SurveyPage({ params }: { params: Promise<{ enrollm
   const { survey, response } = state;
   return (
     <AppShell active="learn">
-      <main className={`${pageContainer} py-10 [&>*]:max-w-2xl`}>
-        {back}
-        <Card className="mt-6 p-6 sm:p-8">
-          <p className="text-ui-eyebrow uppercase text-ui-muted-foreground">{detail.enrollment.program_title}</p>
-          <h1 className="mt-2 font-heading text-ui-title text-ui-foreground">{survey.title}</h1>
-          {survey.intro && <p className="mt-3 whitespace-pre-wrap text-ui-body text-ui-muted-foreground">{survey.intro}</p>}
-
-          {response ? (
-            <SentAnswers questions={response.questions} answers={response.answers} submittedAt={response.submitted_at} />
-          ) : !state.available ? (
-            <Alert variant="info" className="mt-8">
-              The survey opens once you have finished every lesson.
-            </Alert>
-          ) : (
-            <SurveyForm
-              enrollmentId={enrollmentId}
-              questions={survey.questions}
-              required={survey.required && !state.program_completed}
-            />
-          )}
-        </Card>
-      </main>
+      <SurveyShell
+        backHref={courseHref}
+        backLabel="Back to the course"
+        programTitle={detail.enrollment.program_title}
+        title={survey.title}
+        intro={response ? "" : survey.intro}
+        questionCount={(response?.questions ?? survey.questions).length}
+        required={survey.required && !state.program_completed && !response}
+      >
+        {response ? (
+          <SentAnswers questions={response.questions} answers={response.answers} submittedAt={response.submitted_at} />
+        ) : !state.available ? (
+          <div className="rounded-ui border border-ui-border bg-ui-card px-6 py-10 text-center">
+            <p className="text-ui-body font-semibold text-ui-foreground">The survey opens after the last lesson</p>
+            <p className="mt-2 text-ui-body text-ui-muted-foreground">
+              Finish every lesson in the course, then come back here.
+            </p>
+            <Button variant="outline" className="mt-6" asChild>
+              <Link href={courseHref}>Back to the course</Link>
+            </Button>
+          </div>
+        ) : (
+          <SurveyForm
+            enrollmentId={enrollmentId}
+            questions={survey.questions}
+            required={survey.required && !state.program_completed}
+            backHref={courseHref}
+          />
+        )}
+      </SurveyShell>
     </AppShell>
   );
 }
@@ -94,22 +97,43 @@ function SentAnswers({
   submittedAt: string;
 }) {
   return (
-    <section className="mt-8">
-      <Alert variant="success">
+    <section>
+      <Alert variant="success" className="flex items-center gap-2">
+        <CheckCircle2 className="size-4 shrink-0" aria-hidden />
         Thank you. Your answers were sent on {new Date(submittedAt).toLocaleDateString("en-CA")} and cannot be changed.
       </Alert>
-      <dl className="mt-6 flex flex-col gap-5">
-        {questions.map((q, i) => (
-          <div key={q.id}>
-            <dt className="text-ui-body font-semibold text-ui-foreground">
-              {i + 1}. {q.prompt}
-            </dt>
-            <dd className="mt-1 whitespace-pre-wrap text-ui-body text-ui-muted-foreground">
-              {answers[q.id] === undefined ? "No answer" : String(answers[q.id])}
-            </dd>
-          </div>
-        ))}
-      </dl>
+      <ol className="mt-4 flex flex-col gap-3">
+        {questions.map((q, i) => {
+          const answer = answers[q.id];
+          const shown =
+            answer === undefined
+              ? null
+              : q.kind === "scale"
+                ? `${answer} of ${q.max}${q.min_label && answer === q.min ? ` · ${q.min_label}` : ""}${
+                    q.max_label && answer === q.max ? ` · ${q.max_label}` : ""
+                  }`
+                : String(answer);
+          return (
+            <li key={q.id} className="rounded-ui border border-ui-border bg-ui-card p-5">
+              <div className="flex items-start gap-3">
+                <span className="tabular flex size-7 shrink-0 items-center justify-center rounded-full bg-ui-muted text-ui-caption font-semibold text-ui-foreground">
+                  {i + 1}
+                </span>
+                <div className="min-w-0 flex-1">
+                  <p className="text-ui-body font-semibold text-ui-foreground">{q.prompt}</p>
+                  <p
+                    className={`mt-1.5 whitespace-pre-wrap text-ui-body ${
+                      shown ? "text-ui-foreground" : "text-ui-muted-foreground"
+                    }`}
+                  >
+                    {shown ?? "No answer"}
+                  </p>
+                </div>
+              </div>
+            </li>
+          );
+        })}
+      </ol>
     </section>
   );
 }
