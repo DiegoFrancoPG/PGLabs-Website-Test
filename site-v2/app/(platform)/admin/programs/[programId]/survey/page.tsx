@@ -50,7 +50,14 @@ export default async function ProgramSurveyPage({ params }: { params: Promise<{ 
   return (
     <Shell programId={programId} title={program.title}>
       <section className="mt-10">
-        <h2 className="text-ui-eyebrow uppercase text-ui-foreground">Questions</h2>
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <h2 className="text-ui-eyebrow uppercase text-ui-foreground">Questions</h2>
+          {survey && (
+            <Button variant="outline" size="sm" asChild>
+              <Link href={`/admin/programs/${programId}/survey/preview`}>Preview as a learner</Link>
+            </Button>
+          )}
+        </div>
         <Card className="mt-3 p-5">
           <SurveyEditor programId={programId} survey={survey} />
         </Card>
