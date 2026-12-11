@@ -11,15 +11,20 @@ import { answerErrors, cleanAnswers, MAX_TEXT, type Answers, type SurveyQuestion
  * The program survey form (D-31). Every rule is checked here before sending
  * and again by the database. Like an exercise, a submitted survey is final, so
  * the form says so before the button.
+ *
+ * In `preview` (an admin checking the survey, D-31) the same form is shown and
+ * checked, but nothing is sent.
  */
 export function SurveyForm({
   enrollmentId,
   questions,
   required,
+  preview = false,
 }: {
   enrollmentId: string;
   questions: SurveyQuestion[];
   required: boolean;
+  preview?: boolean;
 }) {
   const router = useRouter();
   const [answers, setAnswers] = useState<Answers>({});
@@ -53,6 +58,11 @@ export function SurveyForm({
       document.getElementById(`q-${Object.keys(found)[0]}`)?.focus();
       return;
     }
+    if (preview) {
+      setError(null);
+      setDone({ completed: false, certificateId: null });
+      return;
+    }
     setPending(true);
     setError(null);
     try {
@@ -75,7 +85,18 @@ export function SurveyForm({
   if (done) {
     return (
       <Alert variant="success" className="mt-8" role="status">
-        <p>Thank you. Your answers have been sent.</p>
+        <p>
+          {preview
+            ? "Preview: these answers would be accepted. Nothing was saved."
+            : "Thank you. Your answers have been sent."}
+        </p>
+        {preview && (
+          <p className="mt-3">
+            <button type="button" className="pglearn-link" onClick={() => { setDone(null); setAnswers({}); }}>
+              Try again
+            </button>
+          </p>
+        )}
         {done.certificateId && (
           <p className="mt-3">
             <Link href={`/certificates/${done.certificateId}`} className="pglearn-link">
