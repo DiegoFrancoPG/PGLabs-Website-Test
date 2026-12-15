@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { Pencil } from "lucide-react";
 import { Alert } from "@/components/pglearn/ui/alert";
 import { Button } from "@/components/pglearn/ui/button";
+import { randomUUID } from "@/lib/uuid";
 
 /*
  * An organization's name and timezone, edited in place on its card
@@ -39,7 +40,7 @@ export function EditOrganization({
     try {
       const response = await fetch(`/api/v1/organizations/${organizationId}`, {
         method: "PATCH",
-        headers: { "Content-Type": "application/json", "Idempotency-Key": crypto.randomUUID() },
+        headers: { "Content-Type": "application/json", "Idempotency-Key": randomUUID() },
         body: JSON.stringify({ name, timezone }),
       });
       const json = await response.json();

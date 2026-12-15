@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Alert } from "@/components/pglearn/ui/alert";
 import { Button } from "@/components/pglearn/ui/button";
+import { randomUUID } from "@/lib/uuid";
 
 /*
  * AC-030: a text class is completed by an explicit act, never by being read.
@@ -20,7 +21,7 @@ export function MarkTextComplete({
   complete: boolean;
 }) {
   const router = useRouter();
-  const [eventId] = useState(() => crypto.randomUUID());
+  const [eventId] = useState(() => randomUUID());
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -40,7 +41,7 @@ export function MarkTextComplete({
           method: "POST",
           headers: {
             "Content-Type": "application/json",
-            "Idempotency-Key": crypto.randomUUID(),
+            "Idempotency-Key": randomUUID(),
           },
           body: JSON.stringify({ event_id: eventId }),
         }

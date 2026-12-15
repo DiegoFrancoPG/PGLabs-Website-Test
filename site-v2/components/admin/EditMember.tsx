@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Alert } from "@/components/pglearn/ui/alert";
 import { Button } from "@/components/pglearn/ui/button";
+import { randomUUID } from "@/lib/uuid";
 
 /*
  * Correcting a member's name or sign-in email (update_member_profile). Only
@@ -43,7 +44,7 @@ export function EditMember({
     try {
       const response = await fetch(`/api/v1/users/${userId}/profile`, {
         method: "PATCH",
-        headers: { "Content-Type": "application/json", "Idempotency-Key": crypto.randomUUID() },
+        headers: { "Content-Type": "application/json", "Idempotency-Key": randomUUID() },
         body: JSON.stringify(patch),
       });
       const json = await response.json();

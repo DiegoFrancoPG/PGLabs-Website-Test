@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { Alert } from "@/components/pglearn/ui/alert";
 import { Button } from "@/components/pglearn/ui/button";
 import { Card } from "@/components/pglearn/ui/card";
+import { randomUUID } from "@/lib/uuid";
 
 /*
  * Creating a program, which also creates its first draft version — one action,
@@ -18,7 +19,7 @@ export function NewProgram() {
   const [summary, setSummary] = useState("");
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [requestId] = useState(() => crypto.randomUUID());
+  const [requestId] = useState(() => randomUUID());
 
   async function create(event: React.FormEvent) {
     event.preventDefault();

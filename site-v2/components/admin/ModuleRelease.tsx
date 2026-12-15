@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { CalendarClock } from "lucide-react";
 import { Alert } from "@/components/pglearn/ui/alert";
 import { Button } from "@/components/pglearn/ui/button";
+import { randomUUID } from "@/lib/uuid";
 
 /*
  * A module's release date (set_module_release, M31). Editable on a published
@@ -46,7 +47,7 @@ export function ModuleRelease({ moduleId, releaseAt }: { moduleId: string; relea
     try {
       const response = await fetch(`/api/v1/modules/${moduleId}/release`, {
         method: "PUT",
-        headers: { "Content-Type": "application/json", "Idempotency-Key": crypto.randomUUID() },
+        headers: { "Content-Type": "application/json", "Idempotency-Key": randomUUID() },
         body: JSON.stringify({ release_at: next }),
       });
       const json = await response.json();

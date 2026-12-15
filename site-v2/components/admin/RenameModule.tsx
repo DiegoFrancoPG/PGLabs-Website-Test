@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { Pencil } from "lucide-react";
 import { Alert } from "@/components/pglearn/ui/alert";
 import { Button } from "@/components/pglearn/ui/button";
+import { randomUUID } from "@/lib/uuid";
 
 /*
  * Renaming a module (update_module). Works on a published version too: the
@@ -29,7 +30,7 @@ export function RenameModule({ moduleId, title }: { moduleId: string; title: str
     try {
       const response = await fetch(`/api/v1/modules/${moduleId}`, {
         method: "PATCH",
-        headers: { "Content-Type": "application/json", "Idempotency-Key": crypto.randomUUID() },
+        headers: { "Content-Type": "application/json", "Idempotency-Key": randomUUID() },
         body: JSON.stringify({ title: value.trim() }),
       });
       const json = await response.json();

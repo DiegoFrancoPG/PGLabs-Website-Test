@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { FlaskConical, RefreshCw } from "lucide-react";
 import { Alert } from "@/components/pglearn/ui/alert";
 import { Button } from "@/components/pglearn/ui/button";
+import { randomUUID } from "@/lib/uuid";
 
 /*
  * Test organizations (M33, D-13), for development. Marking one lets an admin
@@ -15,7 +16,7 @@ import { Button } from "@/components/pglearn/ui/button";
 async function send(path: string, method: string, body: unknown) {
   const response = await fetch(path, {
     method,
-    headers: { "Content-Type": "application/json", "Idempotency-Key": crypto.randomUUID() },
+    headers: { "Content-Type": "application/json", "Idempotency-Key": randomUUID() },
     body: JSON.stringify(body),
   });
   const json = await response.json();

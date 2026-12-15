@@ -6,6 +6,7 @@ import { EditMember } from "@/components/admin/EditMember";
 import { Alert } from "@/components/pglearn/ui/alert";
 import { Badge } from "@/components/pglearn/ui/badge";
 import { Button } from "@/components/pglearn/ui/button";
+import { randomUUID } from "@/lib/uuid";
 
 /*
  * Every account in a test organization, and what an administrator can do with
@@ -62,7 +63,7 @@ function TestAccountRow({ organizationId, member }: { organizationId: string; me
     try {
       const response = await fetch(url, {
         method,
-        headers: { "Content-Type": "application/json", "Idempotency-Key": crypto.randomUUID() },
+        headers: { "Content-Type": "application/json", "Idempotency-Key": randomUUID() },
         body: JSON.stringify(body),
       });
       const json = await response.json().catch(() => null);

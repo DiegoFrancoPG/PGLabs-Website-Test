@@ -8,6 +8,7 @@ import { Alert } from "@/components/pglearn/ui/alert";
 import { Button } from "@/components/pglearn/ui/button";
 import { Progress } from "@/components/pglearn/ui/progress";
 import { answerErrors, cleanAnswers, MAX_TEXT, type Answers, type SurveyQuestion } from "@/lib/survey";
+import { randomUUID } from "@/lib/uuid";
 
 /*
  * The program survey form (D-31). One card per question; choices are large
@@ -39,7 +40,7 @@ export function SurveyForm({
   const [error, setError] = useState<string | null>(null);
   const [done, setDone] = useState<{ completed: boolean; certificateId: string | null } | null>(null);
   // One key for the life of the form, so a retry is a retry and not a second response.
-  const [requestId] = useState(() => crypto.randomUUID());
+  const [requestId] = useState(() => randomUUID());
 
   const requiredQuestions = questions.filter((q) => q.required);
   const answeredRequired = requiredQuestions.filter((q) => {

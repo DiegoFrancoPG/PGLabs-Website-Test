@@ -5,6 +5,7 @@ import { Alert } from "@/components/pglearn/ui/alert";
 import { Badge } from "@/components/pglearn/ui/badge";
 import { Button } from "@/components/pglearn/ui/button";
 import type { TutorAnswer } from "@/features/tutor/tutor";
+import { randomUUID } from "@/lib/uuid";
 
 /*
  * The tutor drawer (spec/04).
@@ -91,7 +92,7 @@ export function TutorDrawer({
     try {
       const response = await fetch("/api/v1/tutor/requests", {
         method: "POST",
-        headers: { "Content-Type": "application/json", "Idempotency-Key": crypto.randomUUID() },
+        headers: { "Content-Type": "application/json", "Idempotency-Key": randomUUID() },
         body: JSON.stringify({
           enrollment_id: enrollmentId,
           class_id: classId,

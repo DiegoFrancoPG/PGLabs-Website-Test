@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { EyeOff, Eye, Trash2 } from "lucide-react";
 import { Alert } from "@/components/pglearn/ui/alert";
 import { Button } from "@/components/pglearn/ui/button";
+import { randomUUID } from "@/lib/uuid";
 
 /*
  * Removing a module (M32, D-11). In a draft it is deleted with its lessons
@@ -36,7 +37,7 @@ export function RemoveModule({
     try {
       const response = await fetch(path, {
         method,
-        headers: { "Content-Type": "application/json", "Idempotency-Key": crypto.randomUUID() },
+        headers: { "Content-Type": "application/json", "Idempotency-Key": randomUUID() },
         body: JSON.stringify(body),
       });
       const json = await response.json();

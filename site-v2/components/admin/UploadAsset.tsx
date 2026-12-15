@@ -4,6 +4,7 @@ import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Alert } from "@/components/pglearn/ui/alert";
 import { Button } from "@/components/pglearn/ui/button";
+import { randomUUID } from "@/lib/uuid";
 
 /*
  * Uploading a file, in the three steps T09 built.
@@ -51,7 +52,7 @@ export function UploadAsset({
       // 1. Authorize.
       const authorized = await fetch("/api/v1/assets/uploads", {
         method: "POST",
-        headers: { "Content-Type": "application/json", "Idempotency-Key": crypto.randomUUID() },
+        headers: { "Content-Type": "application/json", "Idempotency-Key": randomUUID() },
         body: JSON.stringify({
           class_id: classId,
           role,
@@ -72,7 +73,7 @@ export function UploadAsset({
       setStatus("Checking the file…");
       const finalized = await fetch(`/api/v1/assets/${authorization.data.asset.id}/finalize`, {
         method: "POST",
-        headers: { "Content-Type": "application/json", "Idempotency-Key": crypto.randomUUID() },
+        headers: { "Content-Type": "application/json", "Idempotency-Key": randomUUID() },
         body: "{}",
       });
       const result = await finalized.json();
