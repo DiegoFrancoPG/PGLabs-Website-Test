@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Alert } from "@/components/pglearn/ui/alert";
 import { Button } from "@/components/pglearn/ui/button";
+import { randomUUID } from "@/lib/uuid";
 
 /*
  * Opens this program's draft, creating one if there is none.
@@ -29,7 +30,7 @@ export function OpenDraft({ programId }: { programId: string }) {
     try {
       const response = await fetch(`/api/v1/programs/${programId}/versions`, {
         method: "POST",
-        headers: { "Content-Type": "application/json", "Idempotency-Key": crypto.randomUUID() },
+        headers: { "Content-Type": "application/json", "Idempotency-Key": randomUUID() },
         body: "{}",
       });
       const json = await response.json();

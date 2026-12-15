@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { Alert } from "@/components/pglearn/ui/alert";
 import { Button } from "@/components/pglearn/ui/button";
 import { Card } from "@/components/pglearn/ui/card";
+import { randomUUID } from "@/lib/uuid";
 
 /*
  * Creating an organization provisions its first manager at the same time.
@@ -27,7 +28,7 @@ export function NewOrganization() {
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [done, setDone] = useState<string | null>(null);
-  const [requestId, setRequestId] = useState(() => crypto.randomUUID());
+  const [requestId, setRequestId] = useState(() => randomUUID());
 
   async function create(event: React.FormEvent) {
     event.preventDefault();
@@ -55,7 +56,7 @@ export function NewOrganization() {
       setManagerEmail("");
       setManagerName("");
       // A fresh key: the next organization is a new request, not a retry.
-      setRequestId(crypto.randomUUID());
+      setRequestId(randomUUID());
       router.refresh();
     } catch (err) {
       // The input is kept, so a failure does not cost somebody their typing.

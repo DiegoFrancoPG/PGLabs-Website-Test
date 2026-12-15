@@ -7,6 +7,7 @@ import { Alert } from "@/components/pglearn/ui/alert";
 import { Button } from "@/components/pglearn/ui/button";
 import { Card } from "@/components/pglearn/ui/card";
 import { STAFF_COHORT_NAME } from "@/lib/staff";
+import { randomUUID } from "@/lib/uuid";
 
 /*
  * Adding a person to the organization's staff list.
@@ -24,7 +25,7 @@ import { STAFF_COHORT_NAME } from "@/lib/staff";
 async function postJson(path: string, body: unknown) {
   const response = await fetch(path, {
     method: "POST",
-    headers: { "Content-Type": "application/json", "Idempotency-Key": crypto.randomUUID() },
+    headers: { "Content-Type": "application/json", "Idempotency-Key": randomUUID() },
     body: JSON.stringify(body),
   });
   const json = await response.json();

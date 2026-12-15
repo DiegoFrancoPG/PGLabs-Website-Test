@@ -8,6 +8,7 @@ import { Alert } from "@/components/pglearn/ui/alert";
 import { Button } from "@/components/pglearn/ui/button";
 import { COVER_LIBRARY } from "@/lib/covers";
 import { isUploadedCover, programCover } from "@/components/pglearn/programCover";
+import { randomUUID } from "@/lib/uuid";
 
 /*
  * Choosing a program's cover (D-19): a photograph from the design system's
@@ -45,7 +46,7 @@ export function ProgramCoverPicker({ programId, cover }: { programId: string; co
     try {
       const response = await fetch(`/api/v1/programs/${programId}`, {
         method: "PATCH",
-        headers: { "Content-Type": "application/json", "Idempotency-Key": crypto.randomUUID() },
+        headers: { "Content-Type": "application/json", "Idempotency-Key": randomUUID() },
         body: JSON.stringify({ cover_image: next }),
       });
       const json = await response.json().catch(() => null);
@@ -71,7 +72,7 @@ export function ProgramCoverPicker({ programId, cover }: { programId: string; co
       body.append("file", await prepare(file), file.name);
       const response = await fetch(`/api/v1/programs/${programId}/cover`, {
         method: "POST",
-        headers: { "Idempotency-Key": crypto.randomUUID() },
+        headers: { "Idempotency-Key": randomUUID() },
         body,
       });
       const json = await response.json().catch(() => null);

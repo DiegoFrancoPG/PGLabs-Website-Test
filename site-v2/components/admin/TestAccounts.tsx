@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { Alert } from "@/components/pglearn/ui/alert";
 import { Button } from "@/components/pglearn/ui/button";
 import { Card } from "@/components/pglearn/ui/card";
+import { randomUUID } from "@/lib/uuid";
 
 /*
  * Test accounts with a password (D-21), shown on a test organization only.
@@ -62,7 +63,7 @@ export function TestAccounts({ organizationId }: { organizationId: string }) {
     try {
       const response = await fetch(`/api/v1/organizations/${organizationId}/test-accounts`, {
         method: "POST",
-        headers: { "Content-Type": "application/json", "Idempotency-Key": crypto.randomUUID() },
+        headers: { "Content-Type": "application/json", "Idempotency-Key": randomUUID() },
         body: JSON.stringify({ accounts: people, role, ...(shared ? { password: shared } : {}) }),
       });
       const json = await response.json().catch(() => null);

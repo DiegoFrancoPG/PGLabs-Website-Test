@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Alert } from "@/components/pglearn/ui/alert";
 import { Button } from "@/components/pglearn/ui/button";
+import { randomUUID } from "@/lib/uuid";
 
 /*
  * Inviting somebody and putting them in this cohort.
@@ -39,7 +40,7 @@ export function InviteLearner({
     try {
       const invited = await fetch("/api/v1/invitations", {
         method: "POST",
-        headers: { "Content-Type": "application/json", "Idempotency-Key": crypto.randomUUID() },
+        headers: { "Content-Type": "application/json", "Idempotency-Key": randomUUID() },
         body: JSON.stringify({
           organization_id: organizationId,
           email,
@@ -54,7 +55,7 @@ export function InviteLearner({
 
       const added = await fetch(`/api/v1/cohorts/${cohortId}/members`, {
         method: "POST",
-        headers: { "Content-Type": "application/json", "Idempotency-Key": crypto.randomUUID() },
+        headers: { "Content-Type": "application/json", "Idempotency-Key": randomUUID() },
         body: JSON.stringify({ user_ids: [invitation.data.user_id] }),
       });
       if (!added.ok) {

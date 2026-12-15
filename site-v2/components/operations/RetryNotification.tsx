@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/pglearn/ui/button";
+import { randomUUID } from "@/lib/uuid";
 
 /*
  * Sending a failed message again — deliberately, once, by somebody who has
@@ -27,7 +28,7 @@ export function RetryNotification({ notificationId }: { notificationId: string }
           method: "POST",
           headers: {
             "Content-Type": "application/json",
-            "Idempotency-Key": crypto.randomUUID(),
+            "Idempotency-Key": randomUUID(),
           },
           body: "{}",
         }

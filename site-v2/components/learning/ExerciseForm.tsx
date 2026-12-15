@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { Alert } from "@/components/pglearn/ui/alert";
 import { Button } from "@/components/pglearn/ui/button";
 import { countCodePoints, normalizeResponse, MAX_CODE_POINTS } from "@/lib/exercise";
+import { randomUUID } from "@/lib/uuid";
 
 /*
  * The short-response exercise (spec/04, AC-031 to AC-033).
@@ -33,7 +34,7 @@ export function ExerciseForm({
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
   // One key for the life of the form, so a retry is a retry and not a second answer.
-  const [requestId] = useState(() => crypto.randomUUID());
+  const [requestId] = useState(() => randomUUID());
 
   const used = countCodePoints(normalizeResponse(response));
   const tooLong = used > MAX_CODE_POINTS;

@@ -10,6 +10,7 @@ import { RenameModule } from "@/components/admin/RenameModule";
 import { Alert } from "@/components/pglearn/ui/alert";
 import { Button } from "@/components/pglearn/ui/button";
 import { Card } from "@/components/pglearn/ui/card";
+import { randomUUID } from "@/lib/uuid";
 
 /*
  * The draft, and everything that can be done to it.
@@ -28,7 +29,7 @@ import { Card } from "@/components/pglearn/ui/card";
 async function send(path: string, method: string, body: unknown) {
   const headers: Record<string, string> = {
     "Content-Type": "application/json",
-    "Idempotency-Key": crypto.randomUUID(),
+    "Idempotency-Key": randomUUID(),
   };
   const response = await fetch(path, { method, headers, body: JSON.stringify(body ?? {}) });
   const json = await response.json();

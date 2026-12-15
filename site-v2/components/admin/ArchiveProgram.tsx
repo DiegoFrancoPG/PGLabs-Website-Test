@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/pglearn/ui/button";
+import { randomUUID } from "@/lib/uuid";
 
 /*
  * Archiving hides a program from new assignments. It does not touch anybody's
@@ -26,7 +27,7 @@ export function ArchiveProgram({
     try {
       const response = await fetch(`/api/v1/programs/${programId}`, {
         method: "PATCH",
-        headers: { "Content-Type": "application/json", "Idempotency-Key": crypto.randomUUID() },
+        headers: { "Content-Type": "application/json", "Idempotency-Key": randomUUID() },
         body: JSON.stringify({ archived: !archived }),
       });
       const json = await response.json();

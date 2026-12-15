@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Alert } from "@/components/pglearn/ui/alert";
 import { Button } from "@/components/pglearn/ui/button";
+import { randomUUID } from "@/lib/uuid";
 
 /*
  * Changing an assigned program's dates (D-17).
@@ -76,7 +77,7 @@ export function ProgramDates({ schedule }: { schedule: ProgramSchedule }) {
       for (const batch of batches) {
         const response = await fetch(`/api/v1/offerings/${schedule.offeringId}`, {
           method: "PATCH",
-          headers: { "Content-Type": "application/json", "Idempotency-Key": crypto.randomUUID() },
+          headers: { "Content-Type": "application/json", "Idempotency-Key": randomUUID() },
           body: JSON.stringify({ ...patch, apply_to_enrollment_ids: batch }),
         });
         if (!response.ok) {

@@ -8,6 +8,7 @@ import { Alert } from "@/components/pglearn/ui/alert";
 import { Badge } from "@/components/pglearn/ui/badge";
 import { Button } from "@/components/pglearn/ui/button";
 import { parseYouTubeVideoId, youtubeWatchUrl } from "@/lib/youtube";
+import { randomUUID } from "@/lib/uuid";
 
 /*
  * One class: what it is, what it holds, and what it still needs.
@@ -128,7 +129,7 @@ export function ClassEditor({
         method: "PATCH",
         // Every mutation carries one (lib/route.ts requires it), so a double
         // click or a retried request is one change rather than two.
-        headers: { "Content-Type": "application/json", "Idempotency-Key": crypto.randomUUID() },
+        headers: { "Content-Type": "application/json", "Idempotency-Key": randomUUID() },
         body: JSON.stringify({
           title,
           kind,
@@ -154,7 +155,7 @@ export function ClassEditor({
       if (instructions.trim().length > 0) {
         const put = await fetch(`/api/v1/classes/${cls.id}/exercise`, {
           method: "PUT",
-          headers: { "Content-Type": "application/json", "Idempotency-Key": crypto.randomUUID() },
+          headers: { "Content-Type": "application/json", "Idempotency-Key": randomUUID() },
           body: JSON.stringify({ instructions_md: instructions }),
         });
         if (!put.ok) {
@@ -178,7 +179,7 @@ export function ClassEditor({
     try {
       const response = await fetch(`/api/v1/classes/${cls.id}`, {
         method: "DELETE",
-        headers: { "Idempotency-Key": crypto.randomUUID() },
+        headers: { "Idempotency-Key": randomUUID() },
       });
       if (!response.ok) {
         const failure = await response.json();

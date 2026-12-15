@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Alert } from "@/components/pglearn/ui/alert";
 import { Button } from "@/components/pglearn/ui/button";
+import { randomUUID } from "@/lib/uuid";
 
 /*
  * The program's own name and summary (D-19). The name is what learners and
@@ -25,7 +26,7 @@ export function EditProgram({ programId, title, summary }: { programId: string; 
     try {
       const response = await fetch(`/api/v1/programs/${programId}`, {
         method: "PATCH",
-        headers: { "Content-Type": "application/json", "Idempotency-Key": crypto.randomUUID() },
+        headers: { "Content-Type": "application/json", "Idempotency-Key": randomUUID() },
         body: JSON.stringify({ title: newTitle.trim(), summary: newSummary }),
       });
       const json = await response.json().catch(() => null);

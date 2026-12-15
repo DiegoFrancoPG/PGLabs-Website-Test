@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Alert } from "@/components/pglearn/ui/alert";
 import { Button } from "@/components/pglearn/ui/button";
+import { randomUUID } from "@/lib/uuid";
 
 /*
  * Deleting a program for good (D-18, M36). Unlike archiving, this removes the
@@ -28,7 +29,7 @@ export function DeleteProgram({ programId, title }: { programId: string; title: 
     try {
       const response = await fetch(`/api/v1/programs/${programId}`, {
         method: "DELETE",
-        headers: { "Content-Type": "application/json", "Idempotency-Key": crypto.randomUUID() },
+        headers: { "Content-Type": "application/json", "Idempotency-Key": randomUUID() },
         body: JSON.stringify({ confirm_title: typed }),
       });
       const json = await response.json().catch(() => null);

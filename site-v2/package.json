@@ -49,5 +49,12 @@
   },
   "engines": {
     "node": ">=22.0.0"
-  }
+  },
+  "browserslist": [
+    "chrome >= 87",
+    "edge >= 88",
+    "firefox >= 78",
+    "safari >= 15",
+    "ios_saf >= 15"
+  ]
 }

@@ -6,6 +6,7 @@ import { Alert } from "@/components/pglearn/ui/alert";
 import { Button } from "@/components/pglearn/ui/button";
 import { Card } from "@/components/pglearn/ui/card";
 import { assignmentProblem } from "@/lib/assignment";
+import { randomUUID } from "@/lib/uuid";
 
 /*
  * Assigning a program to some of a cohort.
@@ -76,7 +77,7 @@ export function AssignProgram({
 
       const created = await fetch("/api/v1/offerings", {
         method: "POST",
-        headers: { "Content-Type": "application/json", "Idempotency-Key": crypto.randomUUID() },
+        headers: { "Content-Type": "application/json", "Idempotency-Key": randomUUID() },
         body: JSON.stringify({
           /*
            * The cohort and the grant carry the organization and the programme
@@ -103,7 +104,7 @@ export function AssignProgram({
 
       const enrolled = await fetch(`/api/v1/offerings/${offering.data.id}/enrollments`, {
         method: "POST",
-        headers: { "Content-Type": "application/json", "Idempotency-Key": crypto.randomUUID() },
+        headers: { "Content-Type": "application/json", "Idempotency-Key": randomUUID() },
         body: JSON.stringify({ user_ids: selected }),
       });
       const result = await enrolled.json();

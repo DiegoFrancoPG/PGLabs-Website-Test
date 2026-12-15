@@ -10,6 +10,7 @@ import {
   YouTubeFrame,
   type MediaHandle,
 } from "@/components/learning/YouTubeFrame";
+import { randomUUID } from "@/lib/uuid";
 
 /*
  * The media player (spec/04 §class page, spec/03 §4).
@@ -57,7 +58,7 @@ interface Session {
 async function post(path: string, body: unknown) {
   const response = await fetch(path, {
     method: "POST",
-    headers: { "Content-Type": "application/json", "Idempotency-Key": crypto.randomUUID() },
+    headers: { "Content-Type": "application/json", "Idempotency-Key": randomUUID() },
     body: JSON.stringify(body ?? {}),
   });
   const json = await response.json();
@@ -182,7 +183,7 @@ export function ClassPlayer({
         const result = await post(
           `/api/v1/enrollments/${enrollmentId}/classes/${classId}/progress`,
           {
-            event_id: crypto.randomUUID(),
+            event_id: randomUUID(),
             session_id: session.sessionId,
             sequence: sequence.current,
             position_ms: now,

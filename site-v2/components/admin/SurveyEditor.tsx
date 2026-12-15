@@ -6,6 +6,7 @@ import { ArrowDown, ArrowUp, Plus, Trash2 } from "lucide-react";
 import { Alert } from "@/components/pglearn/ui/alert";
 import { Button } from "@/components/pglearn/ui/button";
 import { surveyPutSchema, type Survey, type SurveyQuestion } from "@/lib/survey";
+import { randomUUID } from "@/lib/uuid";
 
 /*
  * Writing a program's survey (D-31). The survey is the program's, not a
@@ -98,7 +99,7 @@ export function SurveyEditor({ programId, survey }: { programId: string; survey:
     try {
       const res = await fetch(`/api/v1/programs/${programId}/survey`, {
         method,
-        headers: { "Content-Type": "application/json", "Idempotency-Key": crypto.randomUUID() },
+        headers: { "Content-Type": "application/json", "Idempotency-Key": randomUUID() },
         body: JSON.stringify(body),
       });
       const json = await res.json().catch(() => null);

@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { Alert } from "@/components/pglearn/ui/alert";
 import { Button } from "@/components/pglearn/ui/button";
 import { Card } from "@/components/pglearn/ui/card";
+import { randomUUID } from "@/lib/uuid";
 
 /*
  * Inviting one person and giving them a programme of their own.
@@ -53,7 +54,7 @@ export function InviteIndividual({
       // 1. Who they are. organization_id is null: this is the whole point.
       const invited = await fetch("/api/v1/invitations", {
         method: "POST",
-        headers: { "Content-Type": "application/json", "Idempotency-Key": crypto.randomUUID() },
+        headers: { "Content-Type": "application/json", "Idempotency-Key": randomUUID() },
         body: JSON.stringify({
           email,
           display_name: name,
@@ -70,7 +71,7 @@ export function InviteIndividual({
       // 2. What they may learn.
       const granted = await fetch("/api/v1/grants", {
         method: "POST",
-        headers: { "Content-Type": "application/json", "Idempotency-Key": crypto.randomUUID() },
+        headers: { "Content-Type": "application/json", "Idempotency-Key": randomUUID() },
         body: JSON.stringify({
           program_id: program.id,
           organization_id: null,
@@ -91,7 +92,7 @@ export function InviteIndividual({
       // 3. By when.
       const enrolled = await fetch("/api/v1/enrollments/personal", {
         method: "POST",
-        headers: { "Content-Type": "application/json", "Idempotency-Key": crypto.randomUUID() },
+        headers: { "Content-Type": "application/json", "Idempotency-Key": randomUUID() },
         body: JSON.stringify({
           grant_id: grant.data.id,
           version_id: program.versionId,

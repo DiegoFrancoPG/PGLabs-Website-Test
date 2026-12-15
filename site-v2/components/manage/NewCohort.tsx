@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Alert } from "@/components/pglearn/ui/alert";
 import { Button } from "@/components/pglearn/ui/button";
+import { randomUUID } from "@/lib/uuid";
 
 /* A cohort is a group of learners assigned the same programme on the same dates. */
 export function NewCohort({ organizationId }: { organizationId: string }) {
@@ -20,7 +21,7 @@ export function NewCohort({ organizationId }: { organizationId: string }) {
     try {
       const response = await fetch("/api/v1/cohorts", {
         method: "POST",
-        headers: { "Content-Type": "application/json", "Idempotency-Key": crypto.randomUUID() },
+        headers: { "Content-Type": "application/json", "Idempotency-Key": randomUUID() },
         body: JSON.stringify({ organization_id: organizationId, name }),
       });
       const json = await response.json();
